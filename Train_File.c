@@ -17,7 +17,6 @@ struct TrainDetails *last = NULL;
 void getTrainDetails()
 {
     train = (struct TrainDetails *)malloc(1*sizeof(struct TrainDetails));
-
     printf("\nEnter Train Number : ");
     scanf("%d",&train->trainNo);
     printf("\nEnter Train Name : ");
@@ -59,6 +58,7 @@ void getStationDetails()
         printf("\nEnter Departure Time as hh:mm format : ");
         scanf("%02d:%02d",&train->depHr[i],&train->depMin[i]);
     }
+    addToFile();
 }
 
 void displayTrainDetails()
@@ -66,72 +66,60 @@ void displayTrainDetails()
     struct TrainDetails *iterator = (struct TrainDetails *)malloc(1*sizeof(struct TrainDetails));
     iterator=first;
     printf("\n------------------------------------------------------------");
-    printf("\n%-15s %s"," ","Train Details");
     for(int i=0;i<noOfTrains;i++)
     {
-        printf("\n---------------------------------------------------------------");
-        printf("\nTrain %d",i+1);
-        printf("\n\n%-8s %-15s %-15s %-15s %-15s %-15s","Train No","Train Name","Source station","Dest Station","Departure Time","Arrival Time");
-        printf("\n\n  %d   %-15s %-15s %-15s      %d:%d           %d:%d",iterator->trainNo,iterator->trainName,iterator->sourceStation,iterator->destinationStation,iterator->departureHr,iterator->departureMin,iterator->arrivalHr,iterator->arrivalMin);
-        printf("\n\n\t\tRoute Details");
-        printf("\n\n\t%-15s %-15s %-15s","Station Name","Arrival Time","Departure Time");
+        printf("\n\n  %d   %-15s %-15s %-15s      %d:%d           %d:%d     ",iterator->trainNo,iterator->trainName,iterator->sourceStation,iterator->destinationStation,iterator->departureHr,iterator->departureMin,iterator->arrivalHr,iterator->arrivalMin);
         for(int i=0;i<iterator->noOfStations;i++)
         {
-            printf("\n\t%-15s      %d:%d      %d:%d",iterator->stationName[i],iterator->arrHr[i],iterator->arrMin[i],iterator->depHr[i],iterator->depMin[i]);
+            if(i==0)
+                printf("%-15s  %-2d:%-2d          %-2d:%-2d",iterator->stationName[i],iterator->arrHr[i],iterator->arrMin[i],iterator->depHr[i],iterator->depMin[i]);
+            else
+                printf("\n%-87s %-15s      %-2d:%-2d      %d:%d"," ",iterator->stationName[i],iterator->arrHr[i],iterator->arrMin[i],iterator->depHr[i],iterator->depMin[i]);
+
         }
         iterator=iterator->next;
     }
 }
-
-void addToFile(FILE *f)
-{
-    fprintf(f,"\n");
-    fprintf(f,"\n---------------------------------------------------------------");
-    fprintf(f,"\n\n%-8s %-15s %-15s %-15s %-15s %-15s","Train No","Train Name","Source station","Dest Station","Departure Time","Arrival Time");
-    fprintf(f,"\n\n  %d   %-15s %-15s %-15s      %d:%d           %d:%d",last->trainNo,last->trainName,last->sourceStation,last->destinationStation,last->departureHr,last->departureMin,last->arrivalHr,last->arrivalMin);
-    fprintf(f,"\n\n\t\tRoute Details");
-    fprintf(f,"\n\n\t%-15s %-15s %-15s","Station Name","Arrival Time","Departure Time");
-    for(int i=0;i<last->noOfStations;i++)
-    {
-        fprintf(f,"\n\t%-15s      %d:%d      %d:%d",last->stationName[i],last->arrHr[i],last->arrMin[i],last->depHr[i],last->depMin[i]);
-    }
-}
-
-void displayFromFile(FILE *f1)
-{
-    printf("\n");
-    fseek(f1, 0, SEEK_SET);
-    if(f1==NULL)
-    {
-        printf("File does not exists");
-    }
-    else
-    {
-        char line[256];
-        while (fgets(line, sizeof(line), f1))
-        {
-            printf("%s", line);
-        }
-    }
-}
-
-int main()
+void addToFile()
 {
     FILE *f;
-    f=fopen("train.txt","a+");
+    f=fopen("traindetails.txt","a+");
+    FILE *f1;
+    f1=fopen("routedetails.txt","a+");
+
     if(f==NULL)
     {
         printf("File does not exists");
         return 1;
     }
+    fprintf(f,"\n");
+    fprintf(f,"\n\n%-8d %-15s %-15s %-15s      %d:%d           %d:%d",last->trainNo,last->trainName,last->sourceStation,last->destinationStation,last->departureHr,last->departureMin,last->arrivalHr,last->arrivalMin);
+    if(f1==NULL)
+    {
+        printf("File does not exists");
+        return 1;
+    }
+    for(int i=0;i<last->noOfStations;i++)
+    {
+        if(i==0)
+            fprintf(f1,"\n  %d  %-15s      %d:%d      %d:%d",last->trainNo,last->stationName[i],last->arrHr[i],last->arrMin[i],last->depHr[i],last->depMin[i]);
+        else
+            fprintf(f1,"\n        %-15s      %d:%d      %d:%d",last->stationName[i],last->arrHr[i],last->arrMin[i],last->depHr[i],last->depMin[i]);
+    }
+    fclose(f);
+    fclose(f1);
+}
+
+int main()
+{
     printf("\n------------------------------------------");
     printf("\n   Welcome to Train Console Application");
     int choice;
-    while(choice!=4)
+    while(choice!=3)
     {
         printf("\n------------------------------------------");
         printf("\nWhat would you like to do :");
-        printf("\nPress 1 to Add Train\nPress 2 to Display Train\nPress 3 to Display From File\nPress 4 to Exit\n");
+        printf("\nPress 1 to Add Train\nPress 2 to Display Train\nPress 3 to Exit\n");
         printf("\nYour choice : ");
         scanf("%d",&choice);
         switch(choice)
@@ -139,11 +127,12 @@ int main()
         case 1:
             getTrainDetails();
             getStationDetails();
-            addToFile(f);
             break;
         case 2:
             if(first!=NULL)
             {
+                printf("\n\n%-8s %-15s %-15s %-15s %-15s %-15s","Train No","Train Name","Source station","Dest Station","Departure Time","Arrival Time");
+                printf("%-15s %-15s %-15s","Station Name","Arrival Time","Departure Time");
                 displayTrainDetails();
             }
             else
@@ -152,10 +141,6 @@ int main()
             }
             break;
         case 3:
-            displayFromFile(f);
-            break;
-        case 4:
-            fclose(f);
             break;
         default:
             printf("\nYou have entered a wrong choice.");
