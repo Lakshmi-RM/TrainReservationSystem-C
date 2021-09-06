@@ -14,6 +14,48 @@ struct TrainDetails
 struct TrainDetails *first = NULL;
 struct TrainDetails *last = NULL;
 
+int userlogin()
+{
+    char username[20],password[20];
+    printf("Enter your username : ");
+    scanf("\n%s",username);
+    printf("\nEnter your password : ");
+    scanf("\n%s",password);
+    FILE *f;
+    f=fopen("userlogin.txt","r");
+    if(f==NULL)
+    {
+        printf("Error opening the file");
+        return 1;
+    }
+    int no_of_lines=0;
+    for (int c=getc(f);c!=EOF;c=getc(f))
+    {
+        if (c=='\n')
+        {
+            no_of_lines=no_of_lines+1;
+        }
+    }
+
+    fseek(f,0,SEEK_SET);
+
+    while(no_of_lines>0)
+    {
+        char un[20],pw[20];
+        fscanf(f,"%s",un);
+        fscanf(f," ");
+        fscanf(f,"%s",pw);
+        int a = strcmp(username,un);
+        int b=strcmp(password,pw);
+        if((a==0)&&(b==0))
+        {
+            return 1;
+        }
+        no_of_lines--;
+    }
+    return 0;
+}
+
 void getTrainDetails()
 {
     train = (struct TrainDetails *)malloc(1*sizeof(struct TrainDetails));
@@ -113,9 +155,11 @@ void addToFile()
 int main()
 {
     printf("\n------------------------------------------");
-    printf("\n   Welcome to Train Console Application");
+    printf("\n   Welcome to Train Console Application ");
+    printf("\n------------------------------------------\n");
     int choice;
-    while(choice!=3)
+    int userallowed=userlogin();
+    while((choice!=3)&&(userallowed==1))
     {
         printf("\n------------------------------------------");
         printf("\nWhat would you like to do :");
@@ -147,6 +191,8 @@ int main()
             break;
         }
     }
+    if(userallowed==0)
+        printf("\nYou have entered wrong username or password");
     printf("\n\n------------------------------------------------");
     printf("\nThanks for using the Train Console Application");
     printf("\n------------------------------------------------\n\n");
