@@ -1,5 +1,6 @@
 #include<stdio.h>
 #include<stdlib.h>
+#include<string.h>
 int noOfTrains;
 
 struct TrainDetails
@@ -14,7 +15,7 @@ struct TrainDetails
 struct TrainDetails *first = NULL;
 struct TrainDetails *last = NULL;
 
-int userlogin()
+char* userlogin()
 {
     char username[20],password[20];
     printf("Enter your username : ");
@@ -26,7 +27,7 @@ int userlogin()
     if(f==NULL)
     {
         printf("Error opening the file");
-        return 1;
+        return (char*)"1";
     }
     int no_of_lines=0;
     for (int c=getc(f);c!=EOF;c=getc(f))
@@ -39,21 +40,26 @@ int userlogin()
 
     fseek(f,0,SEEK_SET);
 
-    while(no_of_lines>0)
+    while(no_of_lines>=0)
     {
         char un[20],pw[20];
+        char* role;
+        role=(char *)malloc(10);
         fscanf(f,"%s",un);
         fscanf(f," ");
         fscanf(f,"%s",pw);
+        fscanf(f," ");
+        fscanf(f,"%s",role);
         int a = strcmp(username,un);
         int b=strcmp(password,pw);
         if((a==0)&&(b==0))
         {
-            return 1;
+            return (char*)role;
         }
         no_of_lines--;
     }
-    return 0;
+    return (char*)"0";
+    fclose(f);
 }
 
 void getTrainDetails()
@@ -141,16 +147,133 @@ void addToFile()
         printf("File does not exists");
         return 1;
     }
+    if(last->noOfStations==0)
+        fprintf(f1,"\n  %d  %d",last->trainNo,last->noOfStations);
     for(int i=0;i<last->noOfStations;i++)
     {
         if(i==0)
-            fprintf(f1,"\n  %d  %-15s      %d:%d      %d:%d",last->trainNo,last->stationName[i],last->arrHr[i],last->arrMin[i],last->depHr[i],last->depMin[i]);
+            fprintf(f1,"\n  %d  %d %-15s      %d:%d      %d:%d",last->trainNo,last->noOfStations,last->stationName[i],last->arrHr[i],last->arrMin[i],last->depHr[i],last->depMin[i]);
         else
-            fprintf(f1,"\n        %-15s      %d:%d      %d:%d",last->stationName[i],last->arrHr[i],last->arrMin[i],last->depHr[i],last->depMin[i]);
+            fprintf(f1,"\n         %-15s      %d:%d      %d:%d",last->stationName[i],last->arrHr[i],last->arrMin[i],last->depHr[i],last->depMin[i]);
     }
     fclose(f);
     fclose(f1);
 }
+
+int addoperator()
+{
+    char username[20],password[20];
+    printf("\nEnter the username : ");
+    scanf("\n%s",username);
+    printf("\nEnter the password : ");
+    scanf("\n%s",password);
+    FILE *f;
+    f=fopen("userlogin.txt","a+");
+    if(f==NULL)
+    {
+        printf("\nError open the file");
+        return 1;
+    }
+    fprintf(f,"\n%s %s Operator",username,password);
+    printf("\nOperator added successfully");
+    fclose(f);
+}
+
+int subMenuAdmin()
+{
+    int choice=0;
+    printf("\nWelcome Admin!");
+
+    while(choice!=3)
+    {
+        printf("\nPress 1 to Add Operator\nPress 2 to Display Train\nPress 3 to Log Out");
+        printf("\nYour choice : ");
+        scanf("%d",&choice);
+        switch(choice)
+        {
+        case 1:
+            addoperator();
+            break;
+        case 2:
+            displayTrainDetails();
+            break;
+        case 3:
+            printf("\nLogging Out...\n");
+            MainMenu();
+            break;
+        default:
+            printf("\nWrong choice.");
+        }
+    }
+}
+
+int subMenuOperator()
+{
+    printf("\nWelcome Operator!");
+    int choice;
+    printf("\nPress 1 to Add Train\nPress 2 to Log Out");
+    printf("\nYour choice : ");
+    scanf("%d",&choice);
+    if(choice==1)
+    {
+        getTrainDetails();
+        getStationDetails();
+    }
+    else
+        MainMenu();
+}
+
+int subMenuPassenger()
+{
+    printf("\nWelcome Passenger");
+    int choice=1;
+    while(choice==1)
+    {
+    printf("\nPress 1 to Display Train\nPress 2 to Log Out");
+    printf("\nYour choice : ");
+    scanf("%d",&choice);
+    if(choice==1)
+    {
+        displayTrainDetails();
+    }
+    else
+        MainMenu();
+    }
+}
+
+int MainMenu()
+{
+    int choice;
+    printf("\nPress 1 to Login\nPress 2 to Exit");
+    printf("\nYour choice : ");
+    scanf("%d",&choice);
+    if(choice==1)
+    {
+        char *userallowed;
+        userallowed=userlogin();
+        if(strcmp(userallowed,"Admin")==0)
+        {
+            subMenuAdmin();
+        }
+        else if(strcmp(userallowed,"Operator")==0)
+        {
+            subMenuOperator();
+        }
+        else if(strcmp(userallowed,"Passenger")==0)
+        {
+            subMenuPassenger();
+        }
+        else
+        {
+            printf("\nSorry! Wrong username or password");
+            printf("\nTry Again");
+            MainMenu();
+        }
+    }
+    else
+        return 0;
+}
+
 
 int main()
 {
@@ -158,43 +281,12 @@ int main()
     printf("\n   Welcome to Train Console Application ");
     printf("\n------------------------------------------\n");
     int choice;
-    int userallowed=userlogin();
-    while((choice!=3)&&(userallowed==1))
-    {
-        printf("\n------------------------------------------");
-        printf("\nWhat would you like to do :");
-        printf("\nPress 1 to Add Train\nPress 2 to Display Train\nPress 3 to Exit\n");
-        printf("\nYour choice : ");
-        scanf("%d",&choice);
-        switch(choice)
-        {
-        case 1:
-            getTrainDetails();
-            getStationDetails();
-            break;
-        case 2:
-            if(first!=NULL)
-            {
-                printf("\n\n%-8s %-15s %-15s %-15s %-15s %-15s","Train No","Train Name","Source station","Dest Station","Departure Time","Arrival Time");
-                printf("%-15s %-15s %-15s","Station Name","Arrival Time","Departure Time");
-                displayTrainDetails();
-            }
-            else
-            {
-                printf("\nThere are no trains available yet.");
-            }
-            break;
-        case 3:
-            break;
-        default:
-            printf("\nYou have entered a wrong choice.");
-            break;
-        }
-    }
-    if(userallowed==0)
-        printf("\nYou have entered wrong username or password");
+
+    MainMenu();
+
     printf("\n\n------------------------------------------------");
     printf("\nThanks for using the Train Console Application");
     printf("\n------------------------------------------------\n\n");
     return 1;
 }
+
