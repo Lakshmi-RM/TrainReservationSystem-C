@@ -5,20 +5,19 @@ int noOfTrains;
 
 struct TrainDetails
 {
-    int trainNo,departureHr,departureMin,arrivalHr,arrivalMin;
-    char trainName[15],sourceStation[15],destinationStation[15];
+    int trainNo,noOfTickets,departureHr,departureMin,arrivalHr,arrivalMin;
+    char trainName[15],sourceStation[15],destinationStation[15],departureTime[15],arrivalTime[15],depTime[15],arrTime[15];;
     char stationName[10][15];
     int noOfStations,arrHr[10],arrMin[10],depHr[10],depMin[10];
     struct TrainDetails *next;
-}*train;
+};
 
-struct TrainDetails *first = NULL;
 struct TrainDetails *last = NULL;
 
-char* userlogin()
+char* userLoginAndReturnRole()
 {
     char username[20],password[20];
-    printf("Enter your username : ");
+    printf("\nEnter your username : ");
     scanf("\n%s",username);
     printf("\nEnter your password : ");
     scanf("\n%s",password);
@@ -64,70 +63,38 @@ char* userlogin()
 
 void getTrainDetails()
 {
-    train = (struct TrainDetails *)malloc(1*sizeof(struct TrainDetails));
     printf("\nEnter Train Number : ");
-    scanf("%d",&train->trainNo);
+    scanf("%d",&last->trainNo);
+    printf("\nEnter number of tickets in train : ");
+    scanf("%d",&last->noOfTickets);
     printf("\nEnter Train Name : ");
-    scanf("\n%s",train->trainName);
+    scanf("\n%s",last->trainName);
     printf("\nEnter Source Station : ");
-    scanf("\n%s",train->sourceStation);
+    scanf("\n%s",last->sourceStation);
     printf("\nEnter Destination Station : ");
-    scanf("\n%s",train->destinationStation);
+    scanf("\n%s",last->destinationStation);
     printf("\nEnter Departure Time as hh:mm format : ");
-    scanf("%02d:%02d",&train->departureHr,&train->departureMin);
+    scanf("%02d:%02d",&last->departureHr,&last->departureMin);
     printf("\nEnter Arrival Time as hh:mm format : ");
-    scanf("%02d:%02d",&train->arrivalHr,&train->arrivalMin);
-
-    if(last==NULL)
-    {
-        last = (struct TrainDetails *)malloc(1*sizeof(struct TrainDetails));
-        last = train;
-        last->next = NULL;
-        first = last;
-    }
-    else
-    {
-        last->next=train;
-        last=train;
-    }
-    noOfTrains++;
+    scanf("%02d:%02d",&last->arrivalHr,&last->arrivalMin);
+    last->next = NULL;
 }
 
 void getStationDetails()
 {
     printf("\nEnter the no. of stations (less than 10): ");
-    scanf("%d",&train->noOfStations);
-    for(int i=0;i<train->noOfStations;i++)
+    scanf("%d",&last->noOfStations);
+    for(int i=0;i<last->noOfStations;i++)
     {
         printf("\nEnter station name : ");
-        scanf("\n%s",train->stationName[i]);
+        scanf("\n%s",last->stationName[i]);
         printf("\nEnter Arrival Time as hh:mm format : ");
-        scanf("%02d:%02d",&train->arrHr[i],&train->arrMin[i]);
+        scanf("%02d:%02d",&last->arrHr[i],&last->arrMin[i]);
         printf("\nEnter Departure Time as hh:mm format : ");
-        scanf("%02d:%02d",&train->depHr[i],&train->depMin[i]);
-    }
-    addToFile();
-}
-
-void displayTrainDetails()
-{
-    struct TrainDetails *iterator = (struct TrainDetails *)malloc(1*sizeof(struct TrainDetails));
-    iterator=first;
-    printf("\n------------------------------------------------------------");
-    for(int i=0;i<noOfTrains;i++)
-    {
-        printf("\n\n  %d   %-15s %-15s %-15s      %d:%d           %d:%d     ",iterator->trainNo,iterator->trainName,iterator->sourceStation,iterator->destinationStation,iterator->departureHr,iterator->departureMin,iterator->arrivalHr,iterator->arrivalMin);
-        for(int i=0;i<iterator->noOfStations;i++)
-        {
-            if(i==0)
-                printf("%-15s  %-2d:%-2d          %-2d:%-2d",iterator->stationName[i],iterator->arrHr[i],iterator->arrMin[i],iterator->depHr[i],iterator->depMin[i]);
-            else
-                printf("\n%-87s %-15s      %-2d:%-2d      %d:%d"," ",iterator->stationName[i],iterator->arrHr[i],iterator->arrMin[i],iterator->depHr[i],iterator->depMin[i]);
-
-        }
-        iterator=iterator->next;
+        scanf("%02d:%02d",&last->depHr[i],&last->depMin[i]);
     }
 }
+
 void addToFile()
 {
     FILE *f;
@@ -140,24 +107,102 @@ void addToFile()
         printf("File does not exists");
         return 1;
     }
-    fprintf(f,"\n");
-    fprintf(f,"\n\n%-8d %-15s %-15s %-15s      %d:%d           %d:%d",last->trainNo,last->trainName,last->sourceStation,last->destinationStation,last->departureHr,last->departureMin,last->arrivalHr,last->arrivalMin);
+    fprintf(f,"%-8d %-4d %-15s %-15s %-15s %d:%d %d:%d\n",last->trainNo,last->noOfTickets,last->trainName,last->sourceStation,last->destinationStation,last->departureHr,last->departureMin,last->arrivalHr,last->arrivalMin);
     if(f1==NULL)
     {
         printf("File does not exists");
         return 1;
     }
-    if(last->noOfStations==0)
-        fprintf(f1,"\n  %d  %d",last->trainNo,last->noOfStations);
     for(int i=0;i<last->noOfStations;i++)
     {
-        if(i==0)
-            fprintf(f1,"\n  %d  %d %-15s      %d:%d      %d:%d",last->trainNo,last->noOfStations,last->stationName[i],last->arrHr[i],last->arrMin[i],last->depHr[i],last->depMin[i]);
-        else
-            fprintf(f1,"\n         %-15s      %d:%d      %d:%d",last->stationName[i],last->arrHr[i],last->arrMin[i],last->depHr[i],last->depMin[i]);
+        fprintf(f1,"%d %-15s %d:%d %d:%d\n",last->trainNo,last->stationName[i],last->arrHr[i],last->arrMin[i],last->depHr[i],last->depMin[i]);
     }
     fclose(f);
     fclose(f1);
+}
+
+void displayStationDetails(int trainNo)
+{
+    FILE *f1;
+    f1=fopen("routedetails.txt","r");
+
+    int no_of_lines=0;
+    for (int c=getc(f1);c!=EOF;c=getc(f1))
+    {
+        if (c=='\n')
+        {
+            no_of_lines=no_of_lines+1;
+        }
+    }
+
+    fseek(f1,0,SEEK_SET);
+
+    while(no_of_lines>0)
+    {
+        int n;
+        fscanf(f1,"%d",&n);
+        fscanf(f1," ");
+        char word[20];
+
+        if(n==trainNo)
+        {
+            fscanf(f1,"%s",word);
+            printf("%-15s",word);
+            fscanf(f1," ");
+            fscanf(f1,"%s",word);
+            printf("%-15s",word);
+            fscanf(f1,"%s",word);
+            printf("%-15s\n",word);
+            printf("%-111s"," ");
+        }
+        else
+        {
+            fscanf(f1,"%s",word);
+            fscanf(f1,"%s",word);
+            fscanf(f1,"%s",word);
+        }
+        no_of_lines--;
+    }
+
+    fclose(f1);
+}
+
+void displayTrainDetails()
+{
+    printf("\n%-15s %-15s %-15s %-15s %-15s %-15s %-15s","Train Number","No Of Tickets","Train Name","Source","Destination","Departure Time","Arrival Time");
+    printf("%-15s %-15s %-15s","Station Name","ArrivalTime","DestinationTime");
+    last = (struct TrainDetails *)malloc(1*sizeof(struct TrainDetails));
+
+    FILE *f1;
+    f1=fopen("traindetails.txt","r");
+
+    int no_of_lines=0;
+    for (int c=getc(f1);c!=EOF;c=getc(f1))
+    {
+        if (c=='\n')
+        {
+            no_of_lines=no_of_lines+1;
+        }
+    }
+
+    fseek(f1,0,SEEK_SET);
+
+    while(no_of_lines>0)
+    {
+        fscanf(f1,"%d %d %s %s %s %s %s\n",&last->trainNo,&last->noOfTickets,last->trainName,last->sourceStation,last->destinationStation,last->departureTime,last->arrivalTime);
+        printf("\n%-15d %-15d %-15s %-15s %-15s %-15s %-15s",last->trainNo,last->noOfTickets,last->trainName,last->sourceStation,last->destinationStation,last->departureTime,last->arrivalTime);
+        displayStationDetails(last->trainNo);
+        no_of_lines--;
+    }
+    fclose(f1);
+}
+
+int addTrain()
+{
+    last = (struct TrainDetails *)malloc(1*sizeof(struct TrainDetails));
+    getTrainDetails();
+    getStationDetails();
+    addToFile();
 }
 
 int addoperator()
@@ -186,7 +231,7 @@ int subMenuAdmin()
 
     while(choice!=3)
     {
-        printf("\nPress 1 to Add Operator\nPress 2 to Display Train\nPress 3 to Log Out");
+        printf("\n1 to Add Operator\n2 to Display Train\n3 to Log Out");
         printf("\nYour choice : ");
         scanf("%d",&choice);
         switch(choice)
@@ -210,17 +255,25 @@ int subMenuAdmin()
 int subMenuOperator()
 {
     printf("\nWelcome Operator!");
-    int choice;
-    printf("\nPress 1 to Add Train\nPress 2 to Log Out");
-    printf("\nYour choice : ");
-    scanf("%d",&choice);
-    if(choice==1)
+    int choice=1;
+    while(choice!=2)
     {
-        getTrainDetails();
-        getStationDetails();
+        printf("\n1 to Add Train\n2 to Log Out");
+        printf("\nYour choice : ");
+        scanf("%d",&choice);
+        switch(choice)
+        {
+        case 1:
+            addTrain();
+            break;
+        case 2:
+            printf("\nLogging Out...\n");
+            MainMenu();
+            break;
+        default:
+            printf("\nWrong choice");
+        }
     }
-    else
-        MainMenu();
 }
 
 int subMenuPassenger()
@@ -229,49 +282,61 @@ int subMenuPassenger()
     int choice=1;
     while(choice==1)
     {
-    printf("\nPress 1 to Display Train\nPress 2 to Log Out");
-    printf("\nYour choice : ");
-    scanf("%d",&choice);
-    if(choice==1)
-    {
-        displayTrainDetails();
-    }
-    else
-        MainMenu();
+        printf("\n1 to Display Train\n2 to Log Out");
+        printf("\nYour choice : ");
+        scanf("%d",&choice);
+        switch(choice)
+        {
+        case 1:
+            displayTrainDetails();
+            break;
+        case 2:
+            printf("\nLogging Out...\n");
+            MainMenu();
+            break;
+        default:
+            printf("\nWrong choice ");
+        }
     }
 }
 
 int MainMenu()
 {
-    int choice;
-    printf("\nPress 1 to Login\nPress 2 to Exit");
-    printf("\nYour choice : ");
-    scanf("%d",&choice);
-    if(choice==1)
+    int choice=1;
+    while(choice!=2)
     {
-        char *userallowed;
-        userallowed=userlogin();
-        if(strcmp(userallowed,"Admin")==0)
+        printf("\n1 to Login\n2 to Exit");
+        printf("\nYour choice : ");
+        scanf("%d",&choice);
+        char *roleofuser;
+        switch(choice)
         {
-            subMenuAdmin();
-        }
-        else if(strcmp(userallowed,"Operator")==0)
-        {
-            subMenuOperator();
-        }
-        else if(strcmp(userallowed,"Passenger")==0)
-        {
-            subMenuPassenger();
-        }
-        else
-        {
-            printf("\nSorry! Wrong username or password");
-            printf("\nTry Again");
-            MainMenu();
+        case 1:
+            roleofuser=userLoginAndReturnRole();
+            if(strcmp(roleofuser,"Admin")==0)
+            {
+                subMenuAdmin();
+            }
+            else if(strcmp(roleofuser,"Operator")==0)
+            {
+                subMenuOperator();
+            }
+            else if(strcmp(roleofuser,"Passenger")==0)
+            {
+                subMenuPassenger();
+            }
+            else
+            {
+                printf("\nSorry! Wrong username or password");
+                printf("\nTry Again");
+            }
+            break;
+        case 2:
+            break;
+        default:
+            printf("\nWrong Choice");
         }
     }
-    else
-        return 0;
 }
 
 
