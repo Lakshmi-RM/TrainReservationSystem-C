@@ -2,6 +2,7 @@
 #include<stdlib.h>
 #include<string.h>
 int noOfTrains;
+int MainMenu();
 
 struct TrainDetails
 {
@@ -57,8 +58,8 @@ char* userLoginAndReturnRole()
         }
         no_of_lines--;
     }
-    return (char*)"0";
     fclose(f);
+    return (char*)"0";
 }
 
 void getTrainDetails()
@@ -105,13 +106,13 @@ void addToFile()
     if(f==NULL)
     {
         printf("File does not exists");
-        return 1;
+        return;
     }
     fprintf(f,"%-8d %-4d %-15s %-15s %-15s %d:%d %d:%d\n",last->trainNo,last->noOfTickets,last->trainName,last->sourceStation,last->destinationStation,last->departureHr,last->departureMin,last->arrivalHr,last->arrivalMin);
     if(f1==NULL)
     {
         printf("File does not exists");
-        return 1;
+        return;
     }
     for(int i=0;i<last->noOfStations;i++)
     {
@@ -354,4 +355,3 @@ int main()
     printf("\n------------------------------------------------\n\n");
     return 1;
 }
-
